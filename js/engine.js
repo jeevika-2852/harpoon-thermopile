@@ -2,7 +2,7 @@
   "use strict";
 
   const HT = (root.HarpoonThermopile = root.HarpoonThermopile || {});
-  const { CONFIG, GAME_MODES, Collision } = HT;
+  const { CONFIG, GAME_MODES, MENU_SCREENS, Collision } = HT;
 
   /**
    * Main engine orchestrating the requestAnimationFrame loop, state transitions,
@@ -23,20 +23,47 @@
       renderer.resize();
     }
 
+    function openMenuScreen(screen) {
+      state.menu.screen = screen;
+      state.menu.exitConfirmed = false;
+      const ids = HT.Menu.getNavigableButtonIds(screen, false);
+      state.menu.focusedButtonId = ids[0] || null;
+      state.hoveredButtonId = null;
+    }
+
     function handleButtonAction(buttonId) {
-      if (buttonId === "start-game") {
+      if (buttonId === "play-game" || buttonId === "start-game" || buttonId === "launch-selected") {
         HT.loadLevelIntoState(state, state.currentLevelIndex);
         HT.setMode(state, GAME_MODES.PLAYING);
-      } else if (buttonId === "level-0") {
+      } else if (buttonId === "open-levels") {
+        openMenuScreen(MENU_SCREENS.LEVEL_SELECT);
+      } else if (buttonId === "open-instructions") {
+        openMenuScreen(MENU_SCREENS.INSTRUCTIONS);
+      } else if (buttonId === "open-exit") {
+        openMenuScreen(MENU_SCREENS.EXIT);
+      } else if (buttonId === "confirm-exit") {
+        state.menu.exitConfirmed = true;
+        state.menu.focusedButtonId = "back-to-menu";
+        try {
+          root.close();
+        } catch (_err) {
+          // Manually opened browser tabs ignore window.close(); UI shows safe docking screen.
+        }
+      } else if (buttonId === "back-to-menu") {
+        openMenuScreen(MENU_SCREENS.MAIN);
+      } else if (buttonId === "select-level-0" || buttonId === "level-0") {
         HT.loadLevelIntoState(state, 0);
-      } else if (buttonId === "level-1") {
+        state.menu.focusedButtonId = "select-level-0";
+      } else if (buttonId === "select-level-1" || buttonId === "level-1") {
         HT.loadLevelIntoState(state, 1);
+        state.menu.focusedButtonId = "select-level-1";
       } else if (buttonId === "resume") {
         HT.setMode(state, GAME_MODES.PLAYING);
       } else if (buttonId === "restart") {
         HT.loadLevelIntoState(state, state.currentLevelIndex);
         HT.setMode(state, GAME_MODES.PLAYING);
       } else if (buttonId === "menu") {
+        openMenuScreen(MENU_SCREENS.MAIN);
         HT.setMode(state, GAME_MODES.MENU);
       }
     }
@@ -51,11 +78,43 @@
       }
       state.hoveredButtonId = foundId;
 
+      if (state.mode === GAME_MODES.MENU && foundId) {
+        state.menu.focusedButtonId = foundId;
+      }
+
+      canvas.style.cursor = foundId
+        ? "pointer"
+        : state.mode === GAME_MODES.PLAYING
+        ? "crosshair"
+        : "default";
+
       if (input.mouse.leftPressed && foundId) {
         handleButtonAction(foundId);
         return true;
       }
       return false;
+    }
+
+    function updateMenuKeyboard() {
+      const ids = HT.Menu.getNavigableButtonIds(state.menu.screen, state.menu.exitConfirmed);
+      let idx = ids.indexOf(state.menu.focusedButtonId);
+      if (idx === -1) idx = 0;
+
+      if (input.wasPressed("Escape") && state.menu.screen !== MENU_SCREENS.MAIN) {
+        openMenuScreen(MENU_SCREENS.MAIN);
+        return;
+      }
+
+      if (input.wasPressed("ArrowDown") || input.wasPressed("KeyS") || input.wasPressed("ArrowRight") || input.wasPressed("KeyD")) {
+        idx = (idx + 1) % ids.length;
+        state.menu.focusedButtonId = ids[idx];
+      } else if (input.wasPressed("ArrowUp") || input.wasPressed("KeyW") || input.wasPressed("ArrowLeft") || input.wasPressed("KeyA")) {
+        idx = (idx - 1 + ids.length) % ids.length;
+        state.menu.focusedButtonId = ids[idx];
+      } else if (input.wasPressed("Enter") || input.wasPressed("Space")) {
+        const targetId = ids[idx];
+        if (targetId) handleButtonAction(targetId);
+      }
     }
 
     function updateGlobalHotkeys() {
@@ -74,10 +133,7 @@
       }
 
       if (state.mode === GAME_MODES.MENU) {
-        if (input.wasPressed("Enter") || input.wasPressed("Space")) {
-          HT.loadLevelIntoState(state, state.currentLevelIndex);
-          HT.setMode(state, GAME_MODES.PLAYING);
-        }
+        updateMenuKeyboard();
       } else if (state.mode === GAME_MODES.PLAYING) {
         if (input.wasPressed("KeyP") || input.wasPressed("Escape")) {
           HT.setMode(state, GAME_MODES.PAUSED);

@@ -535,89 +535,6 @@
       ctx.restore();
     }
 
-    function drawMenuOverlay(state) {
-      state.uiButtons = [];
-      ctx.save();
-      ctx.fillStyle = "rgba(4, 10, 18, 0.62)";
-      ctx.fillRect(0, 0, WORLD_WIDTH, WORLD_HEIGHT);
-
-      const cardW = 680;
-      const cardH = 408;
-      const cardX = (WORLD_WIDTH - cardW) * 0.5;
-      const cardY = (WORLD_HEIGHT - cardH) * 0.5;
-
-      drawRoundedRect(ctx, cardX, cardY, cardW, cardH, 16);
-      ctx.fillStyle = "rgba(9, 22, 36, 0.94)";
-      ctx.fill();
-      ctx.strokeStyle = "rgba(86, 207, 225, 0.38)";
-      ctx.lineWidth = 2;
-      ctx.stroke();
-
-      // Header text.
-      ctx.fillStyle = COLORS.accentWarm;
-      ctx.font = '800 40px "Segoe UI", system-ui, sans-serif';
-      ctx.textAlign = "center";
-      ctx.textBaseline = "top";
-      ctx.fillText(CONFIG.TITLE, WORLD_WIDTH * 0.5, cardY + 38);
-
-      ctx.fillStyle = COLORS.textMuted;
-      ctx.font = '600 14px "Segoe UI", system-ui, sans-serif';
-      ctx.fillText(CONFIG.SUBTITLE, WORLD_WIDTH * 0.5, cardY + 90);
-
-      // Two playable level selection cards.
-      ctx.fillStyle = COLORS.accentCool;
-      ctx.font = '700 12px "Segoe UI", system-ui, sans-serif';
-      ctx.fillText("SELECT PLAYABLE LEVEL", WORLD_WIDTH * 0.5, cardY + 132);
-
-      const btnW = 280;
-      const btnH = 74;
-      const gap = 24;
-      const startX = (WORLD_WIDTH - (btnW * 2 + gap)) * 0.5;
-      const levelY = cardY + 158;
-
-      for (let i = 0; i < HT.getLevelCount(); i++) {
-        const lvl = HT.getLevel(i);
-        const btn = {
-          id: `level-${i}`,
-          x: startX + i * (btnW + gap),
-          y: levelY,
-          w: btnW,
-          h: btnH,
-          label: `${lvl.code}: ${lvl.name}`,
-          sublabel: lvl.subtitle,
-          active: state.currentLevelIndex === i,
-          primary: false
-        };
-        state.uiButtons.push(btn);
-        drawButton(btn, state.hoveredButtonId === btn.id);
-      }
-
-      // Start button.
-      const playBtn = {
-        id: "start-game",
-        x: (WORLD_WIDTH - 260) * 0.5,
-        y: cardY + 266,
-        w: 260,
-        h: 56,
-        label: "LAUNCH RIG  (ENTER)",
-        sublabel: null,
-        active: true,
-        primary: true
-      };
-      state.uiButtons.push(playBtn);
-      drawButton(playBtn, state.hoveredButtonId === playBtn.id);
-
-      // Controls footer.
-      ctx.fillStyle = COLORS.textMuted;
-      ctx.font = '500 12px "Segoe UI", system-ui, sans-serif';
-      ctx.fillText(
-        "WASD / Arrows: Move  ·  Mouse: Aim & Ping  ·  1 / 2: Switch Level  ·  H / F3: Toggle Debug",
-        WORLD_WIDTH * 0.5,
-        cardY + 354
-      );
-      ctx.restore();
-    }
-
     function drawPauseOverlay(state) {
       state.uiButtons = [];
       ctx.save();
@@ -675,6 +592,11 @@
       // Clear interactive button bounds unless an overlay populates them.
       state.uiButtons = [];
 
+      if (state.mode === GAME_MODES.MENU) {
+        HT.Menu.render(ctx, state);
+        return;
+      }
+
       drawBackground(state);
       drawPlayfieldBounds(state);
       drawThermalNodes(state);
@@ -685,9 +607,7 @@
       drawHUD(state);
       drawDebugOverlay(state, input.mouse);
 
-      if (state.mode === GAME_MODES.MENU) {
-        drawMenuOverlay(state);
-      } else if (state.mode === GAME_MODES.PAUSED) {
+      if (state.mode === GAME_MODES.PAUSED) {
         drawPauseOverlay(state);
       }
 

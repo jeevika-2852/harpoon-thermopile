@@ -63,6 +63,13 @@
         levelLoaded: false
       },
 
+      // Main menu navigation state (Phase 2).
+      menu: {
+        screen: HT.MENU_SCREENS.MAIN,
+        focusedButtonId: "play-game",
+        exitConfirmed: false
+      },
+
       // Active player rig (circle collider).
       player: {
         x: 0,

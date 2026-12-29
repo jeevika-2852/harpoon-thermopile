@@ -5,9 +5,9 @@
 
   HT.CONFIG = Object.freeze({
     TITLE: "HARPOON THERMOPILE",
-    SUBTITLE: "Phase 1 · Engine Setup & Initialization",
-    PHASE: 1,
-    VERSION: "0.1.0",
+    SUBTITLE: "Phase 2 · Sky-World Main Menu",
+    PHASE: 2,
+    VERSION: "0.2.0",
 
     // Logical canvas resolution (aspect ratio 16:9).
     // Renderer scales this cleanly to fit any viewport and devicePixelRatio.
@@ -59,5 +59,11 @@
     PAUSED: "PAUSED",
     LEVEL_COMPLETE: "LEVEL_COMPLETE",
     GAME_OVER: "GAME_OVER"
+  });
+  HT.MENU_SCREENS = Object.freeze({
+    MAIN: "MAIN",
+    LEVEL_SELECT: "LEVEL_SELECT",
+    INSTRUCTIONS: "INSTRUCTIONS",
+    EXIT: "EXIT"
   });
 })(window);
