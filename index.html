@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Harpoon Thermopile</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="game-shell" aria-label="Harpoon Thermopile game viewport">
+    <div class="canvas-frame">
+      <canvas
+        id="gameCanvas"
+        width="1280"
+        height="720"
+        tabindex="0"
+        aria-label="Harpoon Thermopile 2D game canvas"
+      >
+        Your browser does not support the HTML5 canvas element.
+      </canvas>
+    </div>
+  </main>
+
+  <!-- Ordered classic scripts keep the project runnable via file:// or any static server -->
+  <script src="js/config.js"></script>
+  <script src="js/collision.js"></script>
+  <script src="js/levels.js"></script>
+  <script src="js/input.js"></script>
+  <script src="js/state.js"></script>
+  <script src="js/renderer.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
